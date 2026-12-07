@@ -1,0 +1,358 @@
+@use "./styles/variables" as *;
+@use "sass:color";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family:
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  background-color: $bg-page;
+  color: $text-main;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.todo-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 56px 16px;
+}
+
+.todo-card {
+  width: 100%;
+  max-width: 800px;
+  background: $bg-card;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+  padding: 28px;
+  border: 1px solid rgba($border-color, 0.8);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  &__title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  &__badge {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: $primary;
+    background: $primary-soft;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+}
+
+.todo-form {
+  width: 100%;
+  display: flex;
+  gap: 10px;
+  margin-bottom: 18px;
+  justify-content: space-between;
+
+  &__inputs {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  &__input {
+    padding: 12px 14px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    color: $text-main;
+    background: $bg-subtle;
+    border: 1.5px solid $border-color;
+    border-radius: $radius-md;
+    outline: none;
+    transition:
+      border-color $transition,
+      background-color $transition,
+      box-shadow $transition;
+
+    &::placeholder {
+      color: $text-muted;
+    }
+
+    &:focus {
+      background: $bg-card;
+      border-color: $primary;
+      box-shadow: 0 0 0 3px rgba($primary, 0.12);
+    }
+  }
+
+  &__btn {
+    // height: 44px;
+    align-self: end;
+    padding: 12px 20px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-family: inherit;
+    color: #ffffff;
+    background: $primary;
+    border: none;
+    border-radius: $radius-md;
+    cursor: pointer;
+    transition:
+      background-color $transition,
+      transform $transition,
+      opacity $transition;
+
+    &:hover:not(:disabled) {
+      background: $primary-hover;
+    }
+
+    &:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.todo-filters {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  background: $bg-subtle;
+  border-radius: $radius-md;
+  margin-bottom: 18px;
+
+  &__btn {
+    flex: 1;
+    padding: 7px 10px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    font-family: inherit;
+    color: $text-muted;
+    background: transparent;
+    border: none;
+    border-radius: $radius-sm;
+    cursor: pointer;
+    transition:
+      color $transition,
+      background-color $transition,
+      box-shadow $transition;
+
+    &:hover:not(&--active) {
+      color: $text-main;
+    }
+
+    &--active {
+      color: $text-main;
+      background: $bg-card;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+  }
+}
+
+.todo-empty {
+  text-align: center;
+  padding: 36px 16px;
+  color: $text-muted;
+  font-size: 0.92rem;
+  border: 1.5px dashed $border-color;
+  border-radius: $radius-md;
+}
+
+.todo-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.todo-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  background: $bg-card;
+  border: 1px solid $border-color;
+  border-radius: $radius-md;
+  transition:
+    border-color $transition,
+    background-color $transition;
+
+  &:hover {
+    border-color: color.adjust($border-color, $lightness: -8%);
+    background: $bg-subtle;
+  }
+
+  &__label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+    cursor: pointer;
+  }
+
+  &__checkbox {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+
+    &:focus-visible + .todo-item__custom-check {
+      box-shadow: 0 0 0 3px rgba($primary, 0.25);
+    }
+  }
+
+  &__custom-check {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    border-radius: $radius-sm;
+    border: 2px solid color.adjust($border-color, $lightness: -10%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    transition:
+      background-color $transition,
+      border-color $transition;
+
+    svg {
+      width: 11px;
+      height: 11px;
+      opacity: 0;
+      transform: scale(0.6);
+      transition:
+        opacity $transition,
+        transform $transition;
+    }
+  }
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  &__text {
+    font-size: 0.95rem;
+    word-break: break-word;
+    transition: color $transition;
+  }
+  &__description {
+    font-size: 0.85rem;
+    line-height: 1.4;
+    color: $text-muted;
+    word-break: break-word;
+    white-space: pre-wrap;
+    transition: color $transition;
+  }
+  &--completed {
+    background: $bg-subtle;
+
+    .todo-item__custom-check {
+      background: $primary;
+      border-color: $primary;
+
+      svg {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .todo-item__text,
+    .todo-item__description {
+      color: $text-completed;
+      text-decoration: line-through;
+    }
+  }
+
+  &__delete {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: $radius-sm;
+    background: transparent;
+    color: $text-muted;
+    cursor: pointer;
+    transition:
+      color $transition,
+      background-color $transition;
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    &:hover {
+      color: $danger;
+      background: $danger-soft;
+    }
+  }
+}
+
+.todo-footer {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid $border-color;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: $text-muted;
+
+  &__clear {
+    background: none;
+    border: none;
+    font-family: inherit;
+    font-size: 0.85rem;
+    color: $text-muted;
+    cursor: pointer;
+    transition: color $transition;
+
+    &:hover {
+      color: $danger;
+    }
+  }
+}
+@media (max-width: 480px) {
+  .todo-page {
+    padding: 20px 12px;
+  }
+
+  .todo-card {
+    padding: 20px 16px;
+  }
+
+  .todo-form {
+    flex-direction: column;
+
+    &__btn {
+      align-self: auto;
+      padding: 12px;
+    }
+  }
+}
